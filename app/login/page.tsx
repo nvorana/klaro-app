@@ -31,11 +31,7 @@ export default function LoginPage() {
 
     // Apply any pending webhook access (handles tag-before-signup and tag-after-signup)
     if (data.user) {
-      await fetch('/api/apply-pending-access', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: data.user.email, userId: data.user.id }),
-      })
+      await fetch('/api/student/claim-access', { method: 'POST' })
     }
 
     router.push('/dashboard')

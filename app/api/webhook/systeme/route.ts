@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { timingSafeEqual } from 'crypto'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendPreSignupWelcome } from '@/lib/email/sendPreSignupWelcome'
 import { isPostCutoffAPProfile, isPostCutoffAPNow } from '@/lib/apKlaroPolicy'
@@ -6,7 +7,7 @@ import { DEFAULT_AP_COACH_ID } from '@/lib/coaches'
 
 // ─── Systeme.io Webhook Handler (LIVE endpoint) ─────────────────────────────
 //
-// URL: /api/webhook/systeme?secret=klaro-webhook-2025
+// URL: /api/webhook/systeme?secret=<WEBHOOK_SECRET from Vercel env; never commit it>
 //
 // Handles both Systeme.io payload formats:
 //   Format A: { contact: { email }, tag: { name }, event_type }
@@ -124,7 +125,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Server misconfigured' }, { status: 500 })
     }
 
-    if (secret !== expectedSecret) {
+    // Constant-time compare so response timing can't reveal how much of a
+    // guessed secret is right.
+    const given = Buffer.from(secret ?? '')
+    const expected = Buffer.from(expectedSecret)
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
       console.warn('[Webhook] Invalid secret')
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }

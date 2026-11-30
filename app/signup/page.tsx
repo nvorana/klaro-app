@@ -32,11 +32,7 @@ export default function SignupPage() {
         return
       }
       // Already logged in — try to apply any pending webhook access
-      await fetch('/api/apply-pending-access', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: user.email, userId: user.id }),
-      })
+      await fetch('/api/student/claim-access', { method: 'POST' })
       const { data: profile } = await supabase
         .from('profiles')
         .select('access_level')
@@ -111,11 +107,7 @@ export default function SignupPage() {
 
       // Check if a tier tag was already sent by Systeme.io before this signup
       // If so, apply it now via server-side API
-      await fetch('/api/apply-pending-access', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, userId: data.user.id }),
-      })
+      await fetch('/api/student/claim-access', { method: 'POST' })
 
       const { data: profile } = await supabase
         .from('profiles')
@@ -143,11 +135,7 @@ export default function SignupPage() {
 
     // Re-apply any pending webhook access (handles the case where
     // Systeme.io fired the tag before or after the student signed up)
-    await fetch('/api/apply-pending-access', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: user.email, userId: user.id }),
-    })
+    await fetch('/api/student/claim-access', { method: 'POST' })
 
     const { data: profile } = await supabase
       .from('profiles')
